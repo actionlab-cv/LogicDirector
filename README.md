@@ -31,12 +31,15 @@ pip install -e '.[generation,evaluation,parsing]'
 
 ## Inference
 
-We use **[Wan2.1-1.3B](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers)** by default. To use [CogVideoX-2B](https://huggingface.co/THUDM/CogVideoX-2b), add `--backbone cogvideox` to the commands below.
+We support [CogVideoX-2B](https://huggingface.co/THUDM/CogVideoX-2b) and [Wan2.1-1.3B](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers). We recommend Wan for better generation quality.
 
-To try LogicDirector, run the frog example below. Its seed and parsed propositions are included, so no API key is needed:
+To try LogicDirector, run the frog example with either backbone. Its seed and parsed propositions are included, so no API key is needed.
+
+**Wan2.1-1.3B**
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 python generate.py \
+  --backbone wan \
   --sample-id 0043 \
   --set logic.entity_threshold=0.02 \
   --set search.proposal_seed=20260115 \
@@ -45,22 +48,33 @@ CUDA_VISIBLE_DEVICES=0 python generate.py \
   --output outputs/wan-guided
 ```
 
-Add `--dry-run` to check the inputs and settings without loading the model. For a vanilla comparison with the same seed, add `--mode vanilla` and change the output to `outputs/wan-vanilla`.
-
-Videos and their generation settings are saved in the output directory. Use a different directory when comparing settings, or `--overwrite` to replace an existing run.
-
-You can select another example by ID, or run all 200 TempBench prompts:
+**CogVideoX-2B**
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 python generate.py \
+  --backbone cogvideox \
+  --sample-id 0043 \
+  --output outputs/cogvideox-guided
+```
+
+Add `--dry-run` to check the inputs and settings without loading the model. For a vanilla comparison with the same seed, add `--mode vanilla` and use a different output directory.
+
+Videos and their generation settings are saved in the output directory. Use a different directory when comparing settings, or `--overwrite` to replace an existing run.
+
+You can select another example by ID, or run all 200 TempBench prompts. These commands use Wan; change `--backbone wan` to `--backbone cogvideox` to run them with CogVideoX:
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python generate.py \
+  --backbone wan \
   --sample-id 0109 --output outputs/until
 CUDA_VISIBLE_DEVICES=0 python generate.py \
+  --backbone wan \
   --input logicdirector/data/tempbench.json --output outputs/tempbench
 ```
 
 All prompts, propositions and evaluation annotations are in `logicdirector/data/tempbench.json`. Use `--sample-id ID` for a single prompt, `--relation before/after/then/until` for one relation, or `--limit N` for a smaller run. Examples for the four relations are 0043 (BEFORE), 0088 (AFTER), 0109 (UNTIL) and 0185 (THEN).
 
-The defaults are in `logicdirector/configs/wan.yaml`. `logicdirector/configs/cogvideox.yaml` contains the settings that differ for CogVideoX. You can edit these files, pass your own YAML file with `--config PATH.yaml`, or change individual settings with `--set`:
+Backbone settings are in `logicdirector/configs/cogvideox.yaml` and `logicdirector/configs/wan.yaml`. You can edit these files, pass your own YAML file with `--config PATH.yaml`, or change individual settings with `--set`:
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 python generate.py --sample-id 0043 --seed 42 \
