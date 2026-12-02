@@ -72,7 +72,7 @@ CUDA_VISIBLE_DEVICES=0 python generate.py \
   --input logicdirector/data/tempbench.json --output outputs/tempbench
 ```
 
-All prompts, propositions and evaluation annotations are in `logicdirector/data/tempbench.json`. Use `--sample-id ID` for a single prompt, `--relation before/after/then/until` for one relation, or `--limit N` for a smaller run. Examples for the four relations are 0043 (BEFORE), 0088 (AFTER), 0109 (UNTIL) and 0185 (THEN).
+All prompts, propositions and evaluation annotations are in `logicdirector/data/tempbench.json`. Use `--sample-id ID` for a single prompt, `--relation before/after/then/until` for one relation, or `--limit N` for a smaller run.
 
 Backbone settings are in `logicdirector/configs/cogvideox.yaml` and `logicdirector/configs/wan.yaml`. You can edit these files, pass your own YAML file with `--config PATH.yaml`, or change individual settings with `--set`:
 
