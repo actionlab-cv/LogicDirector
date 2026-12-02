@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "logicdirector"
+version = "0.1.0"
+description = "Attention-based logical guidance for temporal composition in text-to-video generation"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = ["torch>=2.6,<3", "PyYAML>=6,<7"]
+
+[project.optional-dependencies]
+generation = ["diffusers==0.35.2", "transformers==4.57.1", "accelerate>=1.2,<2", "sentencepiece>=0.2,<0.3", "protobuf>=4", "ftfy>=6,<7", "imageio[ffmpeg]>=2.34,<3"]
+evaluation = ["transformers==4.57.1", "accelerate>=1.2,<2", "qwen-vl-utils[decord]==0.0.14"]
+parsing = ["openai>=1.70,<3"]
+dev = ["pytest>=8,<10", "build>=1,<2"]
+
+[project.scripts]
+logicdirector-generate = "logicdirector.generation:main"
+logicdirector-parse = "logicdirector.parsing:main"
+logicdirector-evaluate = "logicdirector.evaluation.evaluate:main"
+logicdirector-metrics = "logicdirector.evaluation.metrics:main"
+
+[tool.setuptools.packages.find]
+include = ["logicdirector*"]
+
+[tool.setuptools.package-data]
+logicdirector = ["configs/*.yaml", "data/*.json", "evaluation/*.json", "assets/*.png"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

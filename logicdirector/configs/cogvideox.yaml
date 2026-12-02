@@ -1,0 +1,16 @@
+# Overrides for CogVideoX; all other values inherit from wan.yaml.
+backbone: cogvideox
+model_id: THUDM/CogVideoX-2b
+width: 720
+num_frames: 49
+fps: 8
+max_sequence_length: 226
+dtype: float16
+logic:
+  entity_threshold: 0.04
+  relation_weights:
+    before: [1.0, 0.1, 0.005]
+    after: [5.0, 0.1, 0.005]
+    until: [5.0, 0.1, 0.005]
+  then_gap: 5
+  temporal_topk_ratio: 0.1

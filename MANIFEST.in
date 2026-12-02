@@ -1,0 +1,9 @@
+include generate.py requirements.txt .gitignore LICENSE
+prune docs
+prune outputs
+prune examples
+recursive-include tests *.py
+recursive-include logicdirector/configs *.yaml
+recursive-include logicdirector/data *.json
+recursive-include logicdirector/evaluation *.json
+recursive-include logicdirector/assets *.png

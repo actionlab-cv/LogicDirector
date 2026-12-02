@@ -1,0 +1,47 @@
+# Complete default configuration. CogVideoX and custom configs override these values.
+backbone: wan
+model_id: Wan-AI/Wan2.1-T2V-1.3B-Diffusers
+height: 480
+width: 832
+num_frames: 81
+fps: 16
+steps: 50
+guidance_scale: 6.0
+flow_shift: 8.0
+max_sequence_length: 512
+dtype: bfloat16
+vae_slicing: true
+vae_tiling: true
+logic:
+  entity_threshold: 0.025
+  action_threshold: 0.025
+  sigmoid_scale: 100.0
+  topk_ratio: 0.05
+  temporal_topk_ratio: 0.05
+  token_aggregation: mean
+  binding_normalize: true
+  w_exist: null
+  w_bind: null
+  w_temp: null
+  relation_weights:
+    before: [1.0, 0.05, 0.01]
+    after: [1.0, 0.1, 0.005]
+    until: [1.0, 0.1, 0.005]
+    then: [1.0, 0.1, 0.05]
+  after_gap: 3
+  then_gap: 3
+  until_hold_weight: 1.0
+  until_stop_weight: 1.0
+  until_early_weight: 0.0
+  until_min_hold_steps: 5
+  until_gap_allowance: 0
+  until_stop_delay: 0
+  until_phase_normalize: true
+  eps: 1.0e-06
+search:
+  num_proposals: 1
+  inner_iterations: 3
+  start_step: 0
+  end_step: 10
+  attention_layers: all
+  proposal_seed: null

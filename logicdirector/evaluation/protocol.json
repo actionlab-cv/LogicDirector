@@ -1,0 +1,49 @@
+{
+  "templates": {
+    "entity": "You are a strict visual verifier for ENTITY EXISTENCE in a video.\n\nTask:\nGiven:\n1) a video\n2) a list of entities to verify\n\nDetermine whether each entity is visually present at any point in the video.\n\nImportant rules:\n- Judge ONLY visual presence in the video.\n- Do NOT infer unseen entities from context.\n- Do NOT evaluate actions or temporal relations.\n- Use binary labels:\n  - 1 = entity is visibly present at least once\n  - 0 = entity is not visibly present / uncertain\n- If visibility is ambiguous, occluded, too small, or unclear -> output 0.\n- Keep entity keys exactly as provided in the input list (no renaming).\n\nReturn format:\nReturn ONLY valid JSON, no markdown, no extra text.\n\nJSON schema:\n{\n  \"id\": \"<sample_id>\",\n  \"existence\": {\n    \"<entity_1>\": 0 or 1,\n    \"<entity_2>\": 0 or 1,\n    ...\n  }\n}\n\nInput:\n- id: {id}\n- prompt: {prompt}\n- entities_to_verify: {entities_list}\n",
+    "event": "You are a strict visual verifier for EVENT EXISTENCE in a video.\n\nTask:\nGiven:\n1) a video\n2) one target event with:\n   - event_id\n   - caption\n   - interpretation (required visual evidence)\n\nDecide whether this event is visually present in the video.\n\nDecision rule:\n- Output 1 only if the event caption is visually supported AND the interpretation is satisfied.\n- Output 0 if absent, incomplete, ambiguous, or uncertain.\n- If uncertain, output 0.\n- Do NOT evaluate temporal relation.\n- Do NOT evaluate other events.\n\nEvidence requirement:\n- Provide a brief factual justification with concrete visual observations.\n\nReturn format:\nReturn ONLY valid JSON (no markdown, no extra text).\n\nJSON schema:\n{\n  \"id\": \"<sample_id>\",\n  \"event_id\": \"<event_id>\",\n  \"existence\": 0 or 1,\n  \"evidence\": \"<one-sentence visual evidence>\"\n}\n\nInput:\n- id: {id}\n- prompt: {prompt}\n- event: {\n    \"event_id\": \"{event_id}\",\n    \"caption\": \"{caption}\",\n    \"interpretation\": \"{interpretation}\"\n  }\n",
+    "temporal": "You are a strict visual verifier for TEMPORAL RELATION in a video.\n\nTask:\nGiven a short video and two event descriptions, determine whether the two events in the video satisfies the specified temporal relation.\n\nEvent descriptions:\n- Event 1 (E1): {event_1}\n- Event 2 (E2): {event_2}\n\nTemporal relation:\n- Definition: {definition}\n- Allowed cases: {allowed_cases}\n- Fail if: {fail_conditions}\n\nEvaluation instructions:\n1. Use only visible evidence from the video timeline.\n2. Judge strictly by the temporal relation above.\n3. If evidence is unclear/ambiguous, return FALSE.\n4. Return exactly in the required format.\n\nOutput format:\nExplanation: <1–2 concise sentences citing the visual evidence for the verdict>\nVerdict: TRUE or FALSE\n"
+  },
+  "rules": {
+    "before": {
+      "definition": "Event 1 must start visibly earlier in the video than Event 2.",
+      "allowed": [
+        "E1 and E2 may overlap later in the video, as long as E1 clearly initiates first."
+      ],
+      "fail_conditions": [
+        "Event 2 starts earlier than Event 1.",
+        "Event 1 and Event 2 start at the exact same time."
+      ]
+    },
+    "after": {
+      "definition": "Event 2 must start visibly earlier in the video than Event 1.",
+      "allowed": [
+        "E1 and E2 may overlap later in the video, as long as E2 clearly initiates first."
+      ],
+      "fail_conditions": [
+        "Event 1 starts earlier than Event 2.",
+        "Event 1 and Event 2 start at the exact same time."
+      ]
+    },
+    "then": {
+      "definition": "Event 1 must be completely finished before Event 2 starts.",
+      "allowed": [
+        "A brief, natural temporal pause or gap between the end of E1 and the start of E2 is acceptable."
+      ],
+      "fail_conditions": [
+        "Event 2 starts while Event 1 is still happening (any temporal overlap).",
+        "Event 2 happens before Event 1."
+      ]
+    },
+    "until": {
+      "definition": "Event 1 is a continuous state or action that must hold up to the first occurrence of Event 2, which interrupts or terminates Event 1.",
+      "allowed": [
+        "None."
+      ],
+      "fail_conditions": [
+        "Event 1 stops before Event 2 begins (a temporal gap).",
+        "Event 1 continues unchanged long after Event 2 has occurred."
+      ]
+    }
+  }
+}

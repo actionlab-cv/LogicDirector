@@ -1,0 +1,2 @@
+# For GPU generation. Install PyTorch for your CUDA platform first.
+-e .[generation]
