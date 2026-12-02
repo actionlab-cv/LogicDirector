@@ -27,7 +27,7 @@ If you already have a Python 3.10+ environment with PyTorch installed for your C
 pip install -e '.[generation,evaluation,parsing]'
 ```
 
-`environment.yml` contains the package versions we tested; `pyproject.toml` defines the dependencies for pip installation. Model weights are downloaded from Hugging Face when first used.
+[environment.yml](environment.yml) contains the package versions we tested; [pyproject.toml](pyproject.toml) defines the dependencies for pip installation. Model weights are downloaded from Hugging Face when first used.
 
 ## Inference
 
@@ -72,9 +72,9 @@ CUDA_VISIBLE_DEVICES=0 python generate.py \
   --input logicdirector/data/tempbench.json --output outputs/tempbench
 ```
 
-All prompts, propositions and evaluation annotations are in `logicdirector/data/tempbench.json`. Use `--sample-id ID` for a single prompt, `--relation before/after/then/until` for one relation, or `--limit N` for a smaller run.
+All prompts, propositions and evaluation annotations are in [TempBench](logicdirector/data/tempbench.json). Use `--sample-id ID` for a single prompt, `--relation before/after/then/until` for one relation, or `--limit N` for a smaller run.
 
-Backbone settings are in `logicdirector/configs/cogvideox.yaml` and `logicdirector/configs/wan.yaml`. You can edit these files, pass your own YAML file with `--config PATH.yaml`, or change individual settings with `--set`:
+Backbone settings are in [cogvideox.yaml](logicdirector/configs/cogvideox.yaml) and [wan.yaml](logicdirector/configs/wan.yaml). You can edit these files, pass your own YAML file with `--config PATH.yaml`, or change individual settings with `--set`:
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 python generate.py --sample-id 0043 --seed 42 \
@@ -98,7 +98,7 @@ python generate.py --input my_prompt.json --output outputs/custom-prompt
 
 Use one temporal relation per prompt, and make sure the proposition labels appear in the text. For AFTER(p, q), p happens after q. If you only need vanilla generation, pass the text directly with `--mode vanilla --prompt TEXT`.
 
-You can also use our prompt parser to create the JSON file. Set `OPENAI_API_KEY` before running:
+You can also use our [prompt parser](logicdirector/parsing.py) to create the JSON file. Set `OPENAI_API_KEY` before running:
 
 ```bash
 python -m logicdirector.parsing --prompt 'A balloon inflates until it pops.' --output balloon.json
@@ -107,7 +107,7 @@ python generate.py --input balloon.json --output outputs/balloon
 
 ## Evaluation
 
-We use Qwen3-VL-32B-Thinking for evaluation. It runs in the same Conda environment, but needs enough GPU memory to load the 32B model. First evaluate the generated videos, then calculate the scores:
+We use [Qwen3-VL-32B-Thinking](https://huggingface.co/Qwen/Qwen3-VL-32B-Thinking) for evaluation. It runs in the same Conda environment, but needs enough GPU memory to load the 32B model. First evaluate the generated videos, then calculate the scores:
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 python -m logicdirector.evaluation.evaluate \
@@ -116,7 +116,7 @@ python -m logicdirector.evaluation.metrics results/tempbench.json \
   --output results/tempbench-metrics.json
 ```
 
-For a smaller run, pass the same `--relation`, `--sample-id` or `--limit` to both commands. They use the included TempBench annotations by default; use `--annotations PATH` for your own data. The evaluation prompts and relation rules are in `logicdirector/evaluation/protocol.json`, and can be replaced with `--protocol PATH`.
+For a smaller run, pass the same `--relation`, `--sample-id` or `--limit` to both commands. They use the included TempBench annotations by default; use `--annotations PATH` for your own data. The evaluation prompts and relation rules are in [protocol.json](logicdirector/evaluation/protocol.json), and can be replaced with `--protocol PATH`.
 
 Use `--resume` to continue an interrupted run or retry failed videos. See `--help` for model and video sampling options.
 
