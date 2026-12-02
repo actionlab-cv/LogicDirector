@@ -14,26 +14,26 @@ Yujiang Pu, Zixu Cheng, Shaogang Gong, Handong Zhao, and Yu Kong.
 
 ## Installation
 
-Create the tested Linux/NVIDIA environment from the repository root. It includes inference, evaluation and optional prompt parsing dependencies (Python 3.10.19, PyTorch 2.9.0, CUDA 12.8):
+We use Python 3.10.19, PyTorch 2.9.0 and CUDA 12.8 on Linux. From the repository root, set up the environment for both inference and evaluation:
 
 ```bash
 conda env create -f environment.yml
 conda activate logicdirector
 ```
 
-For an existing Python 3.10+ environment, install PyTorch for your CUDA platform first, then install the required components:
+If you already have a Python 3.10+ environment with PyTorch installed for your CUDA version, you can install LogicDirector with:
 
 ```bash
 pip install -e '.[generation,evaluation,parsing]'
 ```
 
-Dependencies are declared in `pyproject.toml`; `environment.yml` records tested package versions. Checkpoints are downloaded from Hugging Face on first use. Choose a GPU with sufficient memory for the model and video size; the default Qwen3-VL-32B-Thinking evaluator requires suitable GPU memory.
+`environment.yml` contains the package versions we tested; `pyproject.toml` defines the dependencies for pip installation. Model weights are downloaded from Hugging Face when first used.
 
 ## Inference
 
-**[Wan2.1-1.3B](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers) is the default backbone**; [CogVideoX-2B](https://huggingface.co/THUDM/CogVideoX-2b) is also supported.
+We use **[Wan2.1-1.3B](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers)** by default. To use [CogVideoX-2B](https://huggingface.co/THUDM/CogVideoX-2b), add `--backbone cogvideox` to the commands below.
 
-The included frog example contains propositions and a seed, so no parser API is needed:
+To try LogicDirector, run the frog example below. Its seed and parsed propositions are included, so no API key is needed:
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 python generate.py \
@@ -45,11 +45,11 @@ CUDA_VISIBLE_DEVICES=0 python generate.py \
   --output outputs/wan-guided
 ```
 
-Append `--dry-run` to check the command without loading checkpoints. For a matched vanilla comparison, add `--mode vanilla` and change the output to `outputs/wan-vanilla`.
+Add `--dry-run` to check the inputs and settings without loading the model. For a vanilla comparison with the same seed, add `--mode vanilla` and change the output to `outputs/wan-vanilla`.
 
-Each output directory contains an MP4 and a JSON with the input, configuration, seed and run metadata. To use CogVideoX, add `--backbone cogvideox`.
+Videos and their generation settings are saved in the output directory. Use a different directory when comparing settings, or `--overwrite` to replace an existing run.
 
-Run the additional examples or the 200-prompt TempBench set:
+You can select another example by ID, or run all 200 TempBench prompts:
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 python generate.py \
@@ -58,9 +58,9 @@ CUDA_VISIBLE_DEVICES=0 python generate.py \
   --input logicdirector/data/tempbench.json --output outputs/tempbench
 ```
 
-`logicdirector/data/tempbench.json` contains all 200 prompts, propositions and evaluation annotations. Select a relation with `--relation before/after/then/until`, a sample with `--sample-id ID`, or a bounded run with `--limit N`. Example IDs are 0043 (BEFORE), 0088 (AFTER), 0109 (UNTIL) and 0185 (THEN). Choose an input or selection explicitly. Use a separate output directory for different settings; `--overwrite` explicitly replaces existing outputs.
+All prompts, propositions and evaluation annotations are in `logicdirector/data/tempbench.json`. Use `--sample-id ID` for a single prompt, `--relation before/after/then/until` for one relation, or `--limit N` for a smaller run. Examples for the four relations are 0043 (BEFORE), 0088 (AFTER), 0109 (UNTIL) and 0185 (THEN).
 
-The complete default configuration is in `logicdirector/configs/wan.yaml`; `logicdirector/configs/cogvideox.yaml` contains only CogVideoX overrides. Custom YAML configs override the defaults, including individual nested fields. Inspect resolved settings with `--dry-run`, supply your own overrides with `--config PATH.yaml`, or set individual fields:
+The defaults are in `logicdirector/configs/wan.yaml`. `logicdirector/configs/cogvideox.yaml` contains the settings that differ for CogVideoX. You can edit these files, pass your own YAML file with `--config PATH.yaml`, or change individual settings with `--set`:
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 python generate.py --sample-id 0043 --seed 42 \
@@ -72,19 +72,19 @@ CUDA_VISIBLE_DEVICES=0 python generate.py --sample-id 0043 --seed 42 \
   --output outputs/custom
 ```
 
-Seeds support matched guided/vanilla runs; results can vary across devices and library versions.
+Results may differ across GPUs and library versions, even with the same seed.
 
 ## Custom prompts
 
-Custom JSON inputs use the same `prompt`, `seed` and `propositions` structure as entries in TempBench. Evaluation annotations are only needed for evaluation.
+For your own prompts, provide `prompt`, `seed` and `propositions` in a JSON file, following the format in TempBench:
 
 ```bash
 python generate.py --input my_prompt.json --output outputs/custom-prompt
 ```
 
-One binary temporal relation is supported per prompt. AFTER(p, q) means p occurs after q. Proposition labels must occur in the prompt. A new vanilla prompt can be supplied directly with `--mode vanilla --prompt TEXT`.
+Use one temporal relation per prompt, and make sure the proposition labels appear in the text. For AFTER(p, q), p happens after q. If you only need vanilla generation, pass the text directly with `--mode vanilla --prompt TEXT`.
 
-Optional API parsing requires `OPENAI_API_KEY` in the environment:
+You can also use our prompt parser to create the JSON file. Set `OPENAI_API_KEY` before running:
 
 ```bash
 python -m logicdirector.parsing --prompt 'A balloon inflates until it pops.' --output balloon.json
@@ -93,7 +93,7 @@ python generate.py --input balloon.json --output outputs/balloon
 
 ## Evaluation
 
-Read generated videos, save per-video judgments, and aggregate scores:
+We use Qwen3-VL-32B-Thinking for evaluation. It runs in the same Conda environment, but needs enough GPU memory to load the 32B model. First evaluate the generated videos, then calculate the scores:
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 python -m logicdirector.evaluation.evaluate \
@@ -102,10 +102,10 @@ python -m logicdirector.evaluation.metrics results/tempbench.json \
   --output results/tempbench-metrics.json
 ```
 
-Evaluation and metrics use the same bundled TempBench file. Pass the same `--relation`, `--sample-id` or `--limit` to both commands for a smaller run; no split file is needed. Use `--annotations PATH` for custom data. Evaluation templates and relation rules are in `logicdirector/evaluation/protocol.json`; choose a custom file with `--protocol PATH`.
+For a smaller run, pass the same `--relation`, `--sample-id` or `--limit` to both commands. They use the included TempBench annotations by default; use `--annotations PATH` for your own data. The evaluation prompts and relation rules are in `logicdirector/evaluation/protocol.json`, and can be replaced with `--protocol PATH`.
 
-Use `--resume` to retry interrupted or failed evaluation. Model, device, video sampling and decoding settings are configurable through `--help`.
+Use `--resume` to continue an interrupted run or retry failed videos. See `--help` for model and video sampling options.
 
-Scores include entity existence (`S_ent`), event existence (`S_evt`) and successful temporal composition (`S_abs`, corresponding to the paper's `S_rel`). Coverage and query errors are reported. Aggregation rejects missing or failed samples unless `--allow-partial` is explicitly supplied.
+The report gives entity existence (`S_ent`), event existence (`S_evt`) and temporal composition (`S_abs`, called `S_rel` in the paper). Missing videos and evaluation errors are also reported. By default, all selected videos must be scored; add `--allow-partial` if you want a report for an incomplete run.
 
 Released under the [MIT License](LICENSE).
