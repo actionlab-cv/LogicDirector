@@ -31,7 +31,7 @@ Dependencies are declared in `pyproject.toml`; `environment.yml` records tested 
 
 ## Inference
 
-**Wan2.1-1.3B is the default backbone**; CogVideoX-2B is also supported.
+**[Wan2.1-1.3B](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers) is the default backbone**; [CogVideoX-2B](https://huggingface.co/THUDM/CogVideoX-2b) is also supported.
 
 The included frog example contains propositions and a seed, so no parser API is needed:
 
