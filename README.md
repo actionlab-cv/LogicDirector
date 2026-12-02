@@ -10,7 +10,7 @@ Yujiang Pu, Zixu Cheng, Shaogang Gong, Handong Zhao, and Yu Kong.
 
 ![Overview of the LogicDirector framework](logicdirector/assets/framework.png)
 
-<p align="center"><em>Figure 1. An overview of the LogicDirector framework. It decomposes a text prompt into entities, actions, and relations, formulates them as first-order logic constraints, and evaluates using spatiotemporal cross-attention evidence during denoising. A gradient-free Best-of-n latent search then selects the most logically consistent candidate to steer sampling toward temporally compliant videos.</em></p>
+<p align="justify"><em>Figure 1. An overview of the LogicDirector framework. It decomposes a text prompt into entities, actions, and relations, formulates them as first-order logic constraints, and evaluates using spatiotemporal cross-attention evidence during denoising. A gradient-free Best-of-n latent search then selects the most logically consistent candidate to steer sampling toward temporally compliant videos.</em></p>
 
 ## Installation
 
