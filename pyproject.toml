@@ -13,7 +13,7 @@ requires-python = ">=3.10"
 dependencies = ["torch>=2.6,<3", "PyYAML>=6,<7"]
 
 [project.optional-dependencies]
-generation = ["diffusers==0.35.2", "transformers==4.57.1", "accelerate>=1.2,<2", "sentencepiece>=0.2,<0.3", "protobuf>=4", "ftfy>=6,<7", "imageio[ffmpeg]>=2.34,<3"]
+generation = ["diffusers==0.35.2", "transformers==4.57.1", "accelerate>=1.2,<2", "sentencepiece>=0.2,<0.3", "protobuf>=3.20.3", "ftfy>=6,<7", "imageio[ffmpeg]>=2.34,<3"]
 evaluation = ["transformers==4.57.1", "accelerate>=1.2,<2", "qwen-vl-utils[decord]==0.0.14"]
 parsing = ["openai>=1.70,<3"]
 dev = ["pytest>=8,<10", "build>=1,<2"]

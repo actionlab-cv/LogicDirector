@@ -10,27 +10,24 @@ Yujiang Pu, Zixu Cheng, Shaogang Gong, Handong Zhao, and Yu Kong.
 
 ![Overview of the LogicDirector framework](logicdirector/assets/framework.png)
 
-<p align="center"><em>Figure 1. Overview of the LogicDirector framework.</em></p>
-
-## Abstract
-
-Accurately rendering temporal composition is fundamental to text-to-video (T2V) generation. While recent efforts incorporate temporal structure for long-horizon coherence, the intrinsic temporal understanding capability of T2V models remains underexplored. We observe that current models still struggle to respect canonical operators such as before and after, usually accompanied by missing entities and incorrect action binding. In this work, we propose LogicDirector, a test-time guidance framework that enforces temporal composition through executable logical specifications. By translating text prompts into first-order logic constraints over attention-derived evidence, LogicDirector constructs a neuro-symbolic verifier to evaluate noisy latent states during diffusion sampling for entity grounding, action binding, and temporal adherence. To enforce these constraints without expensive gradient-based optimization, we introduce a gradient-free Best-of-n latent search strategy, which preserves the model’s native diffusion dynamics while steering logical satisfaction. To systematically study operator-level temporal composition, we curate TempBench, a diagnostic benchmark spanning four canonical relations, together with a hierarchical evaluation protocol that disentangles entity existence, event realization, and temporal correctness. Experiments on CogVideoX and Wan 2.1 demonstrate that our method significantly improves temporal composition while maintaining visual fidelity.
+<p align="center"><em>Figure 1. An overview of the LogicDirector framework. It decomposes a text prompt into entities, actions, and relations, formulates them as first-order logic constraints, and evaluates using spatiotemporal cross-attention evidence during denoising. A gradient-free Best-of-n latent search then selects the most logically consistent candidate to steer sampling toward temporally compliant videos.</em></p>
 
 ## Installation
 
-Use Python 3.10+ and install PyTorch for your CUDA platform. Checkpoints are downloaded from Hugging Face on first use. Choose a GPU with sufficient memory for the model and video size.
+Create the tested Linux/NVIDIA environment from the repository root. It includes inference, evaluation and optional prompt parsing dependencies (Python 3.10.19, PyTorch 2.9.0, CUDA 12.8):
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -e '.[generation]'
+conda env create -f environment.yml
+conda activate logicdirector
 ```
 
-Install the evaluator separately if needed. Its default Qwen3-VL-32B-Thinking checkpoint requires suitable GPU memory.
+For an existing Python 3.10+ environment, install PyTorch for your CUDA platform first, then install the required components:
 
 ```bash
-pip install -e '.[evaluation]'
+pip install -e '.[generation,evaluation,parsing]'
 ```
+
+Dependencies are declared in `pyproject.toml`; `environment.yml` records tested package versions, and `requirements.txt` is a shortcut for generation only. Checkpoints are downloaded from Hugging Face on first use. Choose a GPU with sufficient memory for the model and video size; the default Qwen3-VL-32B-Thinking evaluator requires suitable GPU memory.
 
 ## Inference
 
@@ -87,7 +84,7 @@ python generate.py --input my_prompt.json --output outputs/custom-prompt
 
 One binary temporal relation is supported per prompt. AFTER(p, q) means p occurs after q. Proposition labels must occur in the prompt. A new vanilla prompt can be supplied directly with `--mode vanilla --prompt TEXT`.
 
-Optional API parsing requires `pip install -e '.[parsing]'` and `OPENAI_API_KEY` in the environment:
+Optional API parsing requires `OPENAI_API_KEY` in the environment:
 
 ```bash
 python -m logicdirector.parsing --prompt 'A balloon inflates until it pops.' --output balloon.json

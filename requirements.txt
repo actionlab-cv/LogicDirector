@@ -1,2 +1,3 @@
-# For GPU generation. Install PyTorch for your CUDA platform first.
+# Lightweight generation installation into an existing CUDA/PyTorch environment.
+# Dependencies are in pyproject.toml; tested package versions are in environment.yml.
 -e .[generation]
