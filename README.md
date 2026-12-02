@@ -27,7 +27,7 @@ For an existing Python 3.10+ environment, install PyTorch for your CUDA platform
 pip install -e '.[generation,evaluation,parsing]'
 ```
 
-Dependencies are declared in `pyproject.toml`; `environment.yml` records tested package versions, and `requirements.txt` is a shortcut for generation only. Checkpoints are downloaded from Hugging Face on first use. Choose a GPU with sufficient memory for the model and video size; the default Qwen3-VL-32B-Thinking evaluator requires suitable GPU memory.
+Dependencies are declared in `pyproject.toml`; `environment.yml` records tested package versions. Checkpoints are downloaded from Hugging Face on first use. Choose a GPU with sufficient memory for the model and video size; the default Qwen3-VL-32B-Thinking evaluator requires suitable GPU memory.
 
 ## Inference
 

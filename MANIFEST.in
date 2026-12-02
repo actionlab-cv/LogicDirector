@@ -1,4 +1,4 @@
-include generate.py requirements.txt environment.yml .gitignore LICENSE
+include generate.py environment.yml .gitignore LICENSE
 prune docs
 prune outputs
 prune examples
