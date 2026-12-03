@@ -2,7 +2,7 @@
 
 This repository is the official PyTorch implementation of our paper:
 
-[LogicDirector: Enforcing Temporal Composition in Text-to-Video Generation](https://openreview.net/pdf?id=KxBQdkTg2q).
+[LogicDirector: Enforcing Temporal Composition in Text-to-Video Generation](https://arxiv.org/pdf/2612.02684).
 
 Yujiang Pu, Zixu Cheng, Shaogang Gong, Handong Zhao, and Yu Kong.
 
